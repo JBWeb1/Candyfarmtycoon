@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Candy Farm Tycoon — by D3TH Polo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Outline&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --black: #0a0612;
+  --deep: #110820;
+  --purple: #1a0533;
+  --pink: #f72585;
+  --cyan: #4cc9f0;
+  --gold: #fbbf24;
+  --violet: #7c3aed;
+  --white: #f8f4ff;
+  --muted: rgba(248,244,255,0.55);
+  --common: #86efac;
+  --rare: #60a5fa;
+  --epic: #c084fc;
+  --legendary: #fbbf24;
+  --mythic: #f87171;
+  --apex: #fb923c;
+  --eternal: #e879f9;
+  --primordial: #38bdf8;
+  --worldheart: #34d399;
+  --transcendent: #f0abfc;
+  --icon-a: #f59e0b;
+  --icon-b: #ec4899;
+  --icon-c: #8b5cf6;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:'Inter',sans-serif;
+  overflow-x:hidden;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--black)}
+::-webkit-scrollbar-thumb{background:var(--violet);border-radius:2px}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 48px;
+  background:linear-gradient(to bottom,rgba(10,6,18,0.95),transparent);
+  backdrop-filter:blur(2px);
+}
+.nav-logo{
+  font-family:'Bungee',sans-serif;
+  font-size:18px;
+  background:linear-gradient(90deg,var(--pink),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:0.05em;
+}
+.nav-links{display:flex;gap:32px}
+.nav-links a{
+  font-size:13px;font-weight:500;
+  color:var(--muted);text-decoration:none;
+  letter-spacing:0.06em;text-transform:uppercase;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{
+  font-family:'Bungee',sans-serif;
+  font-size:13px;letter-spacing:0.06em;
+  padding:10px 22px;border-radius:6px;
+  background:linear-gradient(135deg,var(--pink),var(--violet));
+  color:#fff;text-decoration:none;
+  border:none;cursor:pointer;
+  transition:opacity 0.2s,transform 0.15s;
+}
+.nav-cta:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* ─── HERO ─── */
+.hero{
+  position:relative;
+  min-height:100vh;
+  display:flex;align-items:center;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 80% at 65% 50%, rgba(124,58,237,0.25) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 60% at 30% 60%, rgba(247,37,133,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 70% 20%, rgba(76,201,240,0.1) 0%, transparent 60%),
+    linear-gradient(160deg, #0a0612 0%, #1a0533 40%, #0d0920 100%);
+}
+/* Saccharion tree silhouette drawn in CSS */
+.hero-tree{
+  position:absolute;right:-40px;top:50%;
+  transform:translateY(-52%);
+  width:580px;height:650px;
+  pointer-events:none;
+}
+.tree-glow{
+  position:absolute;
+  width:420px;height:420px;
+  top:40px;left:80px;
+  border-radius:50%;
+  background:radial-gradient(ellipse, rgba(232,121,249,0.35) 0%, rgba(76,201,240,0.15) 40%, transparent 70%);
+  animation:pulse 4s ease-in-out infinite;
+}
+.tree-trunk{
+  position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:64px;height:260px;
+  background:linear-gradient(180deg,#6b3a1f,#3d1f0a);
+  border-radius:12px 12px 4px 4px;
+  box-shadow:0 0 40px rgba(232,121,249,0.2);
+}
+.tree-trunk::before{
+  content:'';position:absolute;
+  bottom:0;left:-20px;
+  width:30px;height:140px;
+  background:linear-gradient(180deg,#5a3018,#2a1306);
+  border-radius:8px 4px 4px 8px;
+  transform:rotate(-12deg);transform-origin:bottom;
+}
+.tree-trunk::after{
+  content:'';position:absolute;
+  bottom:0;right:-20px;
+  width:30px;height:160px;
+  background:linear-gradient(180deg,#5a3018,#2a1306);
+  border-radius:4px 8px 8px 4px;
+  transform:rotate(12deg);transform-origin:bottom;
+}
+.tree-canopy-wrap{
+  position:absolute;
+  top:0;left:50%;transform:translateX(-50%);
+  width:420px;height:380px;
+}
+.canopy-layer{
+  position:absolute;border-radius:50%;
+  animation:float 6s ease-in-out infinite;
+}
+.c1{width:340px;height:280px;top:60px;left:40px;background:radial-gradient(ellipse,rgba(232,121,249,0.9),rgba(124,58,237,0.7));animation-delay:0s}
+.c2{width:280px;height:240px;top:20px;left:70px;background:radial-gradient(ellipse,rgba(76,201,240,0.85),rgba(232,121,249,0.5));animation-delay:-1.5s}
+.c3{width:220px;height:180px;top:0px;left:100px;background:radial-gradient(ellipse,rgba(248,244,255,0.7),rgba(76,201,240,0.6));animation-delay:-3s}
+.c4{width:160px;height:130px;top:-20px;left:130px;background:radial-gradient(ellipse,rgba(232,121,249,0.9),rgba(139,92,246,0.7));animation-delay:-4.5s}
+/* Glow at base */
+.tree-base-glow{
+  position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+  width:200px;height:30px;
+  background:radial-gradient(ellipse,rgba(76,201,240,0.8),transparent 70%);
+  border-radius:50%;
+  animation:pulse 3s ease-in-out infinite;
+}
+/* Stars scattered in canopy */
+.tree-spark{
+  position:absolute;
+  width:4px;height:4px;border-radius:50%;
+  background:#fff;
+  animation:twinkle 2s ease-in-out infinite;
+}
+
+.hero-content{
+  position:relative;z-index:2;
+  padding:0 80px;
+  max-width:600px;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--cyan);
+  margin-bottom:20px;
+  padding:6px 14px;
+  border:0.5px solid rgba(76,201,240,0.3);
+  border-radius:999px;
+  background:rgba(76,201,240,0.06);
+}
+.hero-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 2s infinite}
+.hero-title{
+  font-family:'Bungee',sans-serif;
+  font-size:clamp(52px,7vw,88px);
+  line-height:0.95;
+  letter-spacing:-0.01em;
+  margin-bottom:8px;
+}
+.hero-title .line1{
+  display:block;
+  background:linear-gradient(90deg,var(--white),rgba(248,244,255,0.8));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-title .line2{
+  display:block;
+  background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-title .line3{
+  display:block;
+  background:linear-gradient(90deg,var(--cyan),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-creator{
+  font-size:13px;font-weight:500;
+  color:var(--muted);
+  letter-spacing:0.08em;text-transform:uppercase;
+  margin-bottom:24px;
+}
+.hero-creator span{color:var(--gold);font-weight:600}
+.hero-desc{
+  font-size:16px;line-height:1.7;
+  color:var(--muted);
+  max-width:460px;
+  margin-bottom:36px;
+}
+.hero-desc strong{color:var(--white)}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary{
+  font-family:'Bungee',sans-serif;font-size:14px;letter-spacing:0.05em;
+  padding:16px 32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--pink),var(--violet));
+  color:#fff;text-decoration:none;border:none;cursor:pointer;
+  box-shadow:0 0 40px rgba(247,37,133,0.35);
+  transition:transform 0.15s,box-shadow 0.15s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 60px rgba(247,37,133,0.5)}
+.btn-secondary{
+  font-family:'Bungee',sans-serif;font-size:14px;letter-spacing:0.05em;
+  padding:16px 32px;border-radius:8px;
+  background:transparent;
+  color:var(--white);text-decoration:none;
+  border:1px solid rgba(248,244,255,0.2);
+  cursor:pointer;
+  transition:border-color 0.15s,background 0.15s;
+}
+.btn-secondary:hover{border-color:var(--cyan);background:rgba(76,201,240,0.06)}
+
+/* Hero stats */
+.hero-stats{
+  display:flex;gap:32px;
+  margin-top:48px;padding-top:36px;
+  border-top:0.5px solid rgba(248,244,255,0.08);
+}
+.hero-stat .num{
+  font-family:'Bungee',sans-serif;font-size:28px;
+  background:linear-gradient(90deg,var(--pink),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-stat .label{font-size:11px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px}
+
+/* Floating particles */
+.particle{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  animation:drift linear infinite;
+  pointer-events:none;
+}
+
+/* ─── RARITY BAR ─── */
+.rarity-bar{
+  position:relative;
+  padding:0 0 0;
+  overflow:hidden;
+}
+.rarity-bar-track{
+  display:flex;
+  width:100%;
+  height:6px;
+}
+.rarity-segment{flex:1;transition:opacity 0.3s}
+.rb-common{background:var(--common)}
+.rb-rare{background:var(--rare)}
+.rb-epic{background:var(--epic)}
+.rb-legendary{background:var(--legendary)}
+.rb-mythic{background:var(--mythic)}
+.rb-apex{background:var(--apex)}
+.rb-eternal{background:var(--eternal)}
+.rb-primordial{background:var(--primordial)}
+.rb-worldheart{background:var(--worldheart)}
+.rb-transcendent{background:var(--transcendent)}
+.rb-icon{background:linear-gradient(90deg,var(--icon-a),var(--icon-b),var(--icon-c))}
+
+/* ─── SECTIONS ─── */
+section{padding:100px 80px}
+.section-label{
+  font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--pink);margin-bottom:16px;
+}
+.section-title{
+  font-family:'Bungee',sans-serif;
+  font-size:clamp(32px,4vw,52px);
+  line-height:1.05;
+  margin-bottom:16px;
+}
+.section-sub{
+  font-size:15px;line-height:1.7;
+  color:var(--muted);
+  max-width:560px;
+  margin-bottom:56px;
+}
+
+/* ─── SACCHARION SECTION ─── */
+.saccharion-section{
+  background:linear-gradient(135deg,var(--black) 0%,var(--purple) 50%,var(--black) 100%);
+  position:relative;overflow:hidden;
+}
+.saccharion-section::before{
+  content:'';position:absolute;
+  top:-200px;right:-200px;
+  width:600px;height:600px;
+  background:radial-gradient(ellipse,rgba(232,121,249,0.15),transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+.saccharion-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:64px;align-items:center;
+}
+.saccharion-lore{
+  display:flex;flex-direction:column;gap:20px;
+}
+.lore-quote{
+  font-size:18px;line-height:1.8;
+  color:var(--gold);
+  font-style:italic;
+  border-left:3px solid var(--gold);
+  padding-left:20px;
+  margin:8px 0;
+}
+.saccharion-visual{
+  position:relative;
+  height:500px;
+  border-radius:20px;
+  overflow:hidden;
+  background:radial-gradient(ellipse at center,rgba(124,58,237,0.3),rgba(10,6,18,0.9));
+  border:0.5px solid rgba(232,121,249,0.2);
+  display:flex;align-items:center;justify-content:center;
+}
+.sac-big-glow{
+  width:320px;height:320px;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(232,121,249,0.4),rgba(76,201,240,0.2),transparent 70%);
+  animation:pulse 4s ease-in-out infinite;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.sac-name{
+  font-family:'Bungee',sans-serif;
+  font-size:36px;
+  text-align:center;
+  color:var(--white);
+  text-shadow:0 0 40px rgba(232,121,249,0.8),0 0 80px rgba(76,201,240,0.4);
+  line-height:1.2;
+}
+.sac-sub-name{
+  font-size:12px;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--cyan);font-weight:500;
+  text-align:center;
+  display:block;
+  margin-top:4px;
+}
+.glow-orbs{
+  position:absolute;inset:0;
+  pointer-events:none;
+}
+.glow-orb{
+  position:absolute;
+  border-radius:50%;
+  animation:float 6s ease-in-out infinite;
+}
+
+/* ─── RARITY TIERS ─── */
+.rarity-section{
+  background:var(--deep);
+  position:relative;
+}
+.rarity-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:16px;
+}
+.rarity-card{
+  border-radius:14px;
+  padding:24px 22px;
+  border:0.5px solid;
+  position:relative;
+  overflow:hidden;
+  transition:transform 0.2s,box-shadow 0.2s;
+  cursor:default;
+}
+.rarity-card:hover{transform:translateY(-4px)}
+.rarity-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+}
+.rc-common{background:rgba(134,239,172,0.06);border-color:rgba(134,239,172,0.2)}
+.rc-common::before{background:var(--common)}
+.rc-common:hover{box-shadow:0 8px 40px rgba(134,239,172,0.12)}
+.rc-rare{background:rgba(96,165,250,0.06);border-color:rgba(96,165,250,0.2)}
+.rc-rare::before{background:var(--rare)}
+.rc-rare:hover{box-shadow:0 8px 40px rgba(96,165,250,0.15)}
+.rc-epic{background:rgba(192,132,252,0.06);border-color:rgba(192,132,252,0.2)}
+.rc-epic::before{background:var(--epic)}
+.rc-epic:hover{box-shadow:0 8px 40px rgba(192,132,252,0.15)}
+.rc-legendary{background:rgba(251,191,36,0.06);border-color:rgba(251,191,36,0.2)}
+.rc-legendary::before{background:var(--legendary)}
+.rc-legendary:hover{box-shadow:0 8px 40px rgba(251,191,36,0.15)}
+.rc-mythic{background:rgba(248,113,113,0.06);border-color:rgba(248,113,113,0.2)}
+.rc-mythic::before{background:var(--mythic)}
+.rc-mythic:hover{box-shadow:0 8px 40px rgba(248,113,113,0.15)}
+.rc-apex{background:rgba(251,146,60,0.06);border-color:rgba(251,146,60,0.2)}
+.rc-apex::before{background:var(--apex)}
+.rc-apex:hover{box-shadow:0 8px 40px rgba(251,146,60,0.15)}
+.rc-eternal{background:rgba(232,121,249,0.06);border-color:rgba(232,121,249,0.2)}
+.rc-eternal::before{background:var(--eternal)}
+.rc-eternal:hover{box-shadow:0 8px 40px rgba(232,121,249,0.2)}
+.rc-primordial{background:rgba(56,189,248,0.06);border-color:rgba(56,189,248,0.25)}
+.rc-primordial::before{background:var(--primordial)}
+.rc-primordial:hover{box-shadow:0 8px 50px rgba(56,189,248,0.25)}
+.rc-worldheart{background:rgba(52,211,153,0.06);border-color:rgba(52,211,153,0.25)}
+.rc-worldheart::before{background:var(--worldheart)}
+.rc-worldheart:hover{box-shadow:0 8px 50px rgba(52,211,153,0.25)}
+.rc-transcendent{background:rgba(240,171,252,0.06);border-color:rgba(240,171,252,0.3)}
+.rc-transcendent::before{background:var(--transcendent)}
+.rc-transcendent:hover{box-shadow:0 8px 40px rgba(240,171,252,0.2)}
+.rc-icon{
+  background:linear-gradient(135deg,rgba(245,158,11,0.08),rgba(236,72,153,0.08),rgba(139,92,246,0.08));
+  border-color:rgba(139,92,246,0.4);
+  grid-column:1/-1;
+}
+.rc-icon::before{background:linear-gradient(90deg,var(--icon-a),var(--icon-b),var(--icon-c))}
+.rc-icon:hover{box-shadow:0 8px 60px rgba(139,92,246,0.2)}
+.rc-dot{width:10px;height:10px;border-radius:50%;margin-bottom:12px;flex-shrink:0}
+.rc-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rc-name{font-family:'Bungee',sans-serif;font-size:16px;letter-spacing:0.03em}
+.rc-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:999px;margin-left:auto}
+.rc-bits{font-size:22px;font-weight:700;color:var(--white);margin-bottom:4px}
+.rc-bits span{font-size:12px;font-weight:400;color:var(--muted)}
+.rc-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px}
+.rc-worldwide{
+  margin-top:12px;padding-top:12px;
+  border-top:0.5px solid rgba(248,244,255,0.08);
+  font-size:11px;color:var(--muted);letter-spacing:0.06em;
+  display:flex;align-items:center;gap:6px;
+}
+.rc-worldwide::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.icon-gradient{
+  background:linear-gradient(90deg,var(--icon-a),var(--icon-b),var(--icon-c));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ─── FEATURES ─── */
+.features-section{
+  background:var(--black);
+}
+.features-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px;
+  border-radius:20px;
+  overflow:hidden;
+  border:0.5px solid rgba(248,244,255,0.06);
+}
+.feature{
+  background:var(--deep);
+  padding:36px 32px;
+  transition:background 0.2s;
+}
+.feature:hover{background:rgba(124,58,237,0.08)}
+.feature-icon{
+  font-size:28px;margin-bottom:16px;
+  display:block;
+}
+.feature-title{
+  font-family:'Bungee',sans-serif;
+  font-size:18px;margin-bottom:10px;
+  color:var(--white);
+}
+.feature-desc{font-size:13px;color:var(--muted);line-height:1.7}
+
+/* ─── SCARCITY ─── */
+.scarcity-section{
+  background:linear-gradient(135deg,var(--deep),var(--purple),var(--deep));
+  text-align:center;
+}
+.scarcity-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:16px;
+  max-width:1000px;margin:0 auto 56px;
+}
+.scarcity-card{
+  border-radius:16px;
+  padding:36px 24px;
+  border:0.5px solid;
+}
+.sc-apex{background:rgba(251,146,60,0.08);border-color:rgba(251,146,60,0.25)}
+.sc-eternal{background:rgba(232,121,249,0.08);border-color:rgba(232,121,249,0.25)}
+.sc-primordial{background:rgba(56,189,248,0.08);border-color:rgba(56,189,248,0.3)}
+.sc-worldheart{background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.3)}
+.sc-transcendent{background:rgba(240,171,252,0.08);border-color:rgba(240,171,252,0.25)}
+.sc-num{
+  font-family:'Bungee',sans-serif;
+  font-size:56px;
+  line-height:1;
+  margin-bottom:8px;
+}
+.sc-label{font-size:14px;font-weight:500;color:var(--white);margin-bottom:4px}
+.sc-sub{font-size:12px;color:var(--muted)}
+
+/* ─── GOLD SPENDING ─── */
+.gold-section{background:var(--black)}
+.gold-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+  gap:14px;
+}
+.gold-card{
+  background:var(--deep);
+  border:0.5px solid rgba(248,244,255,0.07);
+  border-radius:12px;
+  padding:20px;
+  display:flex;gap:14px;align-items:flex-start;
+  transition:border-color 0.2s,background 0.2s;
+}
+.gold-card:hover{border-color:rgba(251,191,36,0.2);background:rgba(251,191,36,0.03)}
+.gold-icon{
+  font-size:22px;flex-shrink:0;
+  width:42px;height:42px;
+  background:rgba(248,244,255,0.05);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+}
+.gold-title{font-size:13px;font-weight:600;color:var(--white);margin-bottom:3px}
+.gold-desc{font-size:11px;color:var(--muted);line-height:1.6}
+.gold-cost{font-size:11px;font-weight:500;color:var(--gold);margin-top:6px}
+
+/* ─── LORE SECTION ─── */
+.lore-section{
+  background:var(--deep);
+  position:relative;overflow:hidden;
+}
+.lore-section::before{
+  content:'';position:absolute;
+  bottom:-200px;left:-200px;
+  width:600px;height:600px;
+  background:radial-gradient(ellipse,rgba(247,37,133,0.08),transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+.lore-chapters{
+  display:flex;flex-direction:column;gap:32px;
+}
+.chapter-card{
+  border-radius:16px;
+  border:0.5px solid rgba(248,244,255,0.07);
+  padding:32px;
+  background:rgba(10,6,18,0.5);
+  position:relative;overflow:hidden;
+  transition:border-color 0.2s;
+}
+.chapter-card:hover{border-color:rgba(124,58,237,0.3)}
+.chapter-card::before{
+  content:'';
+  position:absolute;top:0;left:0;
+  width:3px;height:100%;
+  background:linear-gradient(to bottom,var(--violet),var(--pink));
+}
+.chapter-num{
+  font-size:10px;font-weight:600;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--violet);margin-bottom:6px;
+}
+.chapter-title{
+  font-family:'Bungee',sans-serif;font-size:20px;
+  color:var(--white);margin-bottom:14px;
+}
+.chapter-body{font-size:14px;color:var(--muted);line-height:1.85}
+.chapter-quote{
+  font-size:14px;line-height:1.8;
+  color:var(--gold);font-style:italic;
+  border-left:3px solid var(--gold);
+  padding-left:18px;margin-top:16px;
+}
+
+/* ─── D3TH POLO SECTION ─── */
+.creator-section{
+  background:var(--black);
+  text-align:center;
+}
+.creator-card{
+  max-width:700px;margin:0 auto;
+  background:linear-gradient(135deg,var(--deep),rgba(124,58,237,0.1));
+  border:0.5px solid rgba(251,191,36,0.2);
+  border-radius:24px;
+  padding:56px 48px;
+}
+.creator-name{
+  font-family:'Bungee',sans-serif;
+  font-size:clamp(36px,5vw,64px);
+  letter-spacing:0.02em;
+  background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:8px;
+}
+.creator-title{
+  font-size:12px;font-weight:600;letter-spacing:0.16em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:24px;
+}
+.creator-bio{
+  font-size:15px;line-height:1.8;color:var(--muted);
+  margin-bottom:32px;
+}
+.creator-quote{
+  font-size:16px;line-height:1.7;
+  color:var(--gold);font-style:italic;
+  border:0.5px solid rgba(251,191,36,0.2);
+  border-radius:12px;
+  padding:20px 24px;
+  background:rgba(251,191,36,0.04);
+}
+
+/* ─── CTA ─── */
+.cta-section{
+  background:linear-gradient(135deg,var(--purple),var(--black),var(--deep));
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.cta-section::before{
+  content:'';position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:700px;height:700px;
+  background:radial-gradient(ellipse,rgba(247,37,133,0.12),rgba(124,58,237,0.08),transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+.cta-title{
+  font-family:'Bungee',sans-serif;
+  font-size:clamp(36px,5vw,64px);
+  line-height:1.05;
+  margin-bottom:16px;
+  position:relative;z-index:1;
+}
+.cta-sub{
+  font-size:16px;color:var(--muted);
+  max-width:480px;margin:0 auto 40px;
+  line-height:1.7;
+  position:relative;z-index:1;
+}
+.cta-actions{
+  display:flex;gap:14px;justify-content:center;flex-wrap:wrap;
+  position:relative;z-index:1;
+}
+.cta-note{
+  font-size:12px;color:var(--muted);
+  margin-top:20px;letter-spacing:0.06em;
+  position:relative;z-index:1;
+}
+.cta-note span{color:var(--gold);font-weight:500}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--black);
+  border-top:0.5px solid rgba(248,244,255,0.06);
+  padding:32px 80px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-logo{
+  font-family:'Bungee',sans-serif;font-size:16px;
+  background:linear-gradient(90deg,var(--pink),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.footer-copy{font-size:12px;color:var(--muted)}
+
+/* ─── DIVIDER ─── */
+.divider{
+  height:0.5px;
+  background:linear-gradient(90deg,transparent,rgba(248,244,255,0.08),transparent);
+  margin:0;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.7;transform:scale(1.04)}
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-12px)}
+}
+@keyframes twinkle{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.3;transform:scale(0.5)}
+}
+@keyframes drift{
+  0%{transform:translateY(0) translateX(0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:0.5}
+  100%{transform:translateY(-80vh) translateX(30px);opacity:0}
+}
+@keyframes shimmer{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.icon-shimmer{
+  background:linear-gradient(270deg,var(--icon-a),var(--icon-b),var(--icon-c),var(--icon-a));
+  background-size:300% 300%;
+  animation:shimmer 4s ease infinite;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ─── SCROLL REVEAL ─── */
+.reveal{
+  opacity:0;transform:translateY(28px);
+  transition:opacity 0.65s ease,transform 0.65s ease;
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){
+  .scarcity-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:900px){
+  nav{padding:16px 24px}
+  .nav-links{display:none}
+  section{padding:70px 24px}
+  .hero-content{padding:0 24px;max-width:100%}
+  .hero-tree{display:none}
+  .saccharion-grid{grid-template-columns:1fr}
+  .features-grid{grid-template-columns:1fr}
+  .scarcity-grid{grid-template-columns:1fr 1fr}
+  footer{flex-direction:column;gap:12px;text-align:center;padding:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Candy Farm Tycoon</div>
+  <div class="nav-links">
+    <a href="#saccharion">The Tree</a>
+    <a href="#rarities">Rarities</a>
+    <a href="#lore">Lore</a>
+    <a href="#features">Features</a>
+    <a href="#creator">D3TH Polo</a>
+  </div>
+  <a href="#play" class="nav-cta">Play Now</a>
+</nav>
+
+<!-- RARITY BAR TOP -->
+<div class="rarity-bar">
+  <div class="rarity-bar-track">
+    <div class="rarity-segment rb-common"></div>
+    <div class="rarity-segment rb-rare"></div>
+    <div class="rarity-segment rb-epic"></div>
+    <div class="rarity-segment rb-legendary"></div>
+    <div class="rarity-segment rb-mythic"></div>
+    <div class="rarity-segment rb-apex"></div>
+    <div class="rarity-segment rb-icon"></div>
+    <div class="rarity-segment rb-eternal"></div>
+    <div class="rarity-segment rb-primordial"></div>
+    <div class="rarity-segment rb-worldheart"></div>
+    <div class="rarity-segment rb-transcendent"></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+
+  <!-- Floating particles -->
+  <div class="particle" style="left:15%;top:20%;background:#f72585;animation-duration:12s;animation-delay:0s"></div>
+  <div class="particle" style="left:25%;top:70%;background:#4cc9f0;animation-duration:9s;animation-delay:-3s"></div>
+  <div class="particle" style="left:40%;top:40%;background:#fbbf24;animation-duration:15s;animation-delay:-6s"></div>
+  <div class="particle" style="left:60%;top:80%;background:#e879f9;animation-duration:11s;animation-delay:-2s"></div>
+  <div class="particle" style="left:80%;top:30%;background:#86efac;animation-duration:13s;animation-delay:-8s"></div>
+
+  <!-- CSS Saccharion tree -->
+  <div class="hero-tree" aria-hidden="true">
+    <div class="tree-glow"></div>
+    <div class="tree-canopy-wrap">
+      <div class="canopy-layer c1"></div>
+      <div class="canopy-layer c2"></div>
+      <div class="canopy-layer c3"></div>
+      <div class="canopy-layer c4"></div>
+      <!-- Sparks -->
+      <div class="tree-spark" style="top:60px;left:140px;animation-delay:0s"></div>
+      <div class="tree-spark" style="top:100px;left:260px;animation-delay:-0.8s"></div>
+      <div class="tree-spark" style="top:150px;left:80px;animation-delay:-1.6s"></div>
+      <div class="tree-spark" style="top:200px;left:320px;animation-delay:-2.4s"></div>
+      <div class="tree-spark" style="top:80px;left:200px;animation-delay:-3.2s"></div>
+      <div class="tree-spark" style="top:180px;left:170px;animation-delay:-0.4s"></div>
+    </div>
+    <div class="tree-trunk"></div>
+    <div class="tree-base-glow"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Fortnite Creative · UEFN · By D3TH Polo</div>
+    <h1 class="hero-title">
+      <span class="line1">Candy</span>
+      <span class="line2">Farm</span>
+      <span class="line3">Tycoon</span>
+    </h1>
+    <p class="hero-creator">Created by <span>D3TH Polo</span></p>
+    <p class="hero-desc">Grow rare candy trees. Offer seeds to <strong>Saccharion, the Tree of Creation</strong>. Build your empire. Chase the 3 Transcendent trees that exist across the entire game.</p>
+    <div class="hero-actions">
+      <a href="#play" class="btn-primary">Play on Fortnite</a>
+      <a href="#rarities" class="btn-secondary">View Rarities</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="num">11</div>
+        <div class="label">Rarity Tiers</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">140+</div>
+        <div class="label">Candy Trees</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">3</div>
+        <div class="label">Transcendent Trees</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">8</div>
+        <div class="label">Players Per Lobby</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SACCHARION -->
+<section class="saccharion-section" id="saccharion">
+  <div class="saccharion-grid">
+    <div class="saccharion-lore reveal">
+      <div class="section-label">The World Tree</div>
+      <h2 class="section-title">Saccharion<br>Tree of Creation</h2>
+      <p style="font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:20px">Before the farms. Before the gold. Before anyone arrived — Saccharion grew from a single sugar crystal that fell from the sky millions of years ago. His roots built the ground you stand on. Every candy tree that exists came from him.</p>
+      <p style="font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:24px">He is not a shop. He is not a menu. He is a god who has been watching this island since before time began — and he judges every farmer who kneels at his altar.</p>
+      <div class="lore-quote">"I am not here to give you what you want. I am here to give you what you have earned. These are different things."</div>
+      <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
+        <div style="background:rgba(248,244,255,0.04);border:0.5px solid rgba(248,244,255,0.08);border-radius:10px;padding:14px 16px;flex:1;min-width:120px">
+          <div style="font-family:'Bungee',sans-serif;font-size:18px;color:var(--apex)">Orange</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Apex seed released</div>
+        </div>
+        <div style="background:rgba(248,244,255,0.04);border:0.5px solid rgba(248,244,255,0.08);border-radius:10px;padding:14px 16px;flex:1;min-width:120px">
+          <div style="font-family:'Bungee',sans-serif;font-size:18px;color:var(--eternal)">Purple</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Eternal seed released</div>
+        </div>
+        <div style="background:rgba(248,244,255,0.04);border:0.5px solid rgba(248,244,255,0.08);border-radius:10px;padding:14px 16px;flex:1;min-width:120px">
+          <div style="font-family:'Bungee',sans-serif;font-size:18px;color:var(--primordial)">Ice-Blue</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Primordial seed released</div>
+        </div>
+        <div style="background:rgba(248,244,255,0.04);border:0.5px solid rgba(248,244,255,0.08);border-radius:10px;padding:14px 16px;flex:1;min-width:120px">
+          <div style="font-family:'Bungee',sans-serif;font-size:18px;color:var(--worldheart)">Emerald</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Worldheart seed released</div>
+        </div>
+        <div style="background:rgba(248,244,255,0.04);border:0.5px solid rgba(248,244,255,0.08);border-radius:10px;padding:14px 16px;flex:1;min-width:120px">
+          <div style="font-family:'Bungee',sans-serif;font-size:18px;color:#fff;text-shadow:0 0 20px #fff">White</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Transcendent seed released</div>
+        </div>
+        <div style="background:rgba(248,244,255,0.04);border:0.5px solid rgba(248,244,255,0.08);border-radius:10px;padding:14px 16px;flex:1;min-width:120px">
+          <div style="font-family:'Bungee',sans-serif;font-size:18px;background:linear-gradient(90deg,var(--icon-a),var(--icon-b),var(--icon-c));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Rainbow</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px">Icon code redeemed</div>
+        </div>
+      </div>
+    </div>
+    <div class="saccharion-visual reveal">
+      <div class="glow-orbs">
+        <div class="glow-orb" style="width:200px;height:200px;top:50px;left:60px;background:radial-gradient(ellipse,rgba(232,121,249,0.2),transparent 70%);animation-delay:0s"></div>
+        <div class="glow-orb" style="width:150px;height:150px;top:150px;right:40px;background:radial-gradient(ellipse,rgba(76,201,240,0.2),transparent 70%);animation-delay:-2s"></div>
+        <div class="glow-orb" style="width:100px;height:100px;bottom:80px;left:80px;background:radial-gradient(ellipse,rgba(247,37,133,0.2),transparent 70%);animation-delay:-4s"></div>
+      </div>
+      <div class="sac-big-glow">
+        <div>
+          <div class="sac-name">🌳<br>SACCHARION</div>
+          <span class="sac-sub-name">Tree of Creation</span>
+          <div style="margin-top:16px;display:flex;justify-content:center;gap:6px">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 2s infinite;animation-delay:0s"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:pulse 2s infinite;animation-delay:-0.5s"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--pink);animation:pulse 2s infinite;animation-delay:-1s"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--eternal);animation:pulse 2s infinite;animation-delay:-1.5s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RARITIES -->
+<section class="rarity-section" id="rarities">
+  <div class="reveal">
+    <div class="section-label">9 Rarity Tiers</div>
+    <h2 class="section-title">Chase the impossible.</h2>
+    <p class="section-sub">Common seeds come from the shop. Everything above Epic comes only from Saccharion's altar. The rarest trees in existence are tracked worldwide — every lobby knows who owns one.</p>
+  </div>
+  <div class="rarity-grid">
+    <div class="rarity-card rc-common reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--common)"></div><div class="rc-name" style="color:var(--common)">Common</div><span class="rc-badge" style="background:rgba(134,239,172,0.1);color:var(--common)">Shop</span></div>
+      <div class="rc-bits">5 <span>bits / min</span></div>
+      <div class="rc-desc">The start of everything. Slot 1 arrives with a free LolliPop Sprout — Saccharion's welcome to every new farmer. 30 trees available.</div>
+      <div class="rc-worldwide">Always available in shop</div>
+    </div>
+    <div class="rarity-card rc-rare reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--rare)"></div><div class="rc-name" style="color:var(--rare)">Rare</div><span class="rc-badge" style="background:rgba(96,165,250,0.1);color:var(--rare)">Shop</span></div>
+      <div class="rc-bits">15 <span>bits / min</span></div>
+      <div class="rc-desc">Glow tier. Medium value, decent output. Your first upgrade that actually feels like progress. 30 trees available.</div>
+      <div class="rc-worldwide">Always available in shop</div>
+    </div>
+    <div class="rarity-card rc-epic reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--epic)"></div><div class="rc-name" style="color:var(--epic)">Epic</div><span class="rc-badge" style="background:rgba(192,132,252,0.1);color:var(--epic)">Shop</span></div>
+      <div class="rc-bits">40 <span>bits / min</span></div>
+      <div class="rc-desc">High value. The last tier you can buy directly. After Epic, the only path forward is Saccharion's altar. 30 trees available.</div>
+      <div class="rc-worldwide">Last shop tier</div>
+    </div>
+    <div class="rarity-card rc-legendary reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--legendary)"></div><div class="rc-name" style="color:var(--legendary)">Legendary</div><span class="rc-badge" style="background:rgba(251,191,36,0.1);color:var(--legendary)">Saccharion</span></div>
+      <div class="rc-bits">100 <span>bits / min</span></div>
+      <div class="rc-desc">The wall every farmer hits. Unlocks your Refinery for 3× value. Saccharion judges your offerings before giving one. 20 trees.</div>
+      <div class="rc-worldwide">Saccharion only · Unlocks Refinery 3×</div>
+    </div>
+    <div class="rarity-card rc-mythic reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--mythic)"></div><div class="rc-name" style="color:var(--mythic)">Mythic</div><span class="rc-badge" style="background:rgba(248,113,113,0.1);color:var(--mythic)">Saccharion</span></div>
+      <div class="rc-bits">200 <span>bits / min</span></div>
+      <div class="rc-desc">He does not give these easily. Your Refinery runs faster. Other players start watching your leaderboard position. 15 trees.</div>
+      <div class="rc-worldwide">Saccharion only · Refinery faster</div>
+    </div>
+    <div class="rarity-card rc-apex reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--apex)"></div><div class="rc-name" style="color:var(--apex)">Apex</div><span class="rc-badge" style="background:rgba(251,146,60,0.1);color:var(--apex)">5% · Saccharion</span></div>
+      <div class="rc-bits">350 <span>bits / min</span></div>
+      <div class="rc-desc">Saccharion spent centuries perfecting each one. His canopy turns deep orange when one releases. 15 trees worldwide.</div>
+      <div class="rc-worldwide">15 exist worldwide · Saccharion turns orange</div>
+    </div>
+    <div class="rarity-card rc-eternal reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--eternal)"></div><div class="rc-name" style="color:var(--eternal)">Eternal</div><span class="rc-badge" style="background:rgba(232,121,249,0.1);color:var(--eternal)">3% · Saccharion</span></div>
+      <div class="rc-bits">750 <span>bits / min</span></div>
+      <div class="rc-desc">Seeds He spent a thousand years each perfecting. Unlocks your Factory for 6× total value. Saccharion turns purple when one releases. 10 trees worldwide.</div>
+      <div class="rc-worldwide">10 exist worldwide · Unlocks Factory 6×</div>
+    </div>
+    <div class="rarity-card rc-primordial reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--primordial)"></div><div class="rc-name" style="color:var(--primordial)">Primordial</div><span class="rc-badge" style="background:rgba(56,189,248,0.1);color:var(--primordial)">0.5% · Saccharion</span></div>
+      <div class="rc-bits">1,500 <span>bits / min</span></div>
+      <div class="rc-desc">Seeds from the first era of the island, before the soil had a name. Saccharion's roots glow ice-blue when one surfaces. 7 trees worldwide — rarer to obtain than Transcendent itself.</div>
+      <div class="rc-worldwide">7 exist worldwide · Rarer drop than Transcendent · Roots turn ice-blue</div>
+    </div>
+    <div class="rarity-card rc-worldheart reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--worldheart)"></div><div class="rc-name" style="color:var(--worldheart)">Worldheart</div><span class="rc-badge" style="background:rgba(52,211,153,0.1);color:var(--worldheart)">0.2% · Saccharion</span></div>
+      <div class="rc-bits">2,500 <span>bits / min</span></div>
+      <div class="rc-desc">Grown from the molten sugar core where Saccharion anchored himself. Only 5 exist. He gives them so rarely that most players never see his canopy turn emerald. The near-impossible stepping stone to Transcendent.</div>
+      <div class="rc-worldwide">5 exist worldwide · Rarest drop of all · Canopy turns emerald</div>
+    </div>
+    <div class="rarity-card rc-transcendent reveal">
+      <div class="rc-header"><div class="rc-dot" style="background:var(--transcendent)"></div><div class="rc-name" style="color:var(--transcendent)">Transcendent</div><span class="rc-badge" style="background:rgba(240,171,252,0.1);color:var(--transcendent)">0.01%</span></div>
+      <div class="rc-bits">5,000 <span>bits / min</span></div>
+      <div class="rc-desc">Older than Saccharion himself. He considers these 3 seeds the most sacred things in existence — more precious to him than anything else, even the rarer Primordial and Worldheart seeds. When one releases the entire island turns white. 3 trees worldwide. Ever.</div>
+      <div class="rc-worldwide">3 exist worldwide · The impossible dream · Island turns white</div>
+    </div>
+    <div class="rarity-card rc-icon reveal">
+      <div class="rc-header">
+        <div class="rc-dot" style="background:linear-gradient(135deg,var(--icon-a),var(--icon-b),var(--icon-c))"></div>
+        <div class="rc-name icon-shimmer">Icon</div>
+        <span class="rc-badge" style="background:linear-gradient(90deg,rgba(245,158,11,0.15),rgba(139,92,246,0.15));color:var(--gold)">D3TH Polo Codes Only</span>
+      </div>
+      <div class="rc-bits icon-gradient">500 <span style="-webkit-text-fill-color:var(--muted)">bits / min</span></div>
+      <div class="rc-desc" style="max-width:600px">Brand exclusive trees brought to the island by D3TH Polo from worlds beyond. Saccharion cannot explain them. KitKat Crunch Tree, Skittles Rainbow Tree, Snickers Caramel Tree, Ferrero Rocher Tree, and 16 more — real brands and fictional originals. The only way to get one is a D3TH Polo creator code. Saccharion turns rainbow prismatic when planted. No worldwide cap.</div>
+      <div class="rc-worldwide" style="color:var(--gold)">Cannot drop from Saccharion · Cannot be bought · D3TH Polo codes only · No limit</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SCARCITY -->
+<section class="scarcity-section">
+  <div class="reveal">
+    <div class="section-label">Worldwide Scarcity</div>
+    <h2 class="section-title">These numbers are real.<br>Across every lobby. Ever.</h2>
+    <p class="section-sub" style="margin:0 auto 56px">These are not per-lobby limits. These are worldwide totals. Across every session, every player, every lobby that has ever run on this island. The moment all slots fill — that tier is closed.</p>
+  </div>
+  <div class="scarcity-grid reveal">
+    <div class="scarcity-card sc-apex">
+      <div class="sc-num" style="color:var(--apex)">15</div>
+      <div class="sc-label">Apex Trees</div>
+      <div class="sc-sub">5% from Saccharion<br>Saccharion turns orange</div>
+    </div>
+    <div class="scarcity-card sc-eternal">
+      <div class="sc-num" style="color:var(--eternal)">10</div>
+      <div class="sc-label">Eternal Trees</div>
+      <div class="sc-sub">3% from Saccharion<br>Unlocks your Factory</div>
+    </div>
+    <div class="scarcity-card sc-primordial">
+      <div class="sc-num" style="color:var(--primordial)">7</div>
+      <div class="sc-label">Primordial Trees</div>
+      <div class="sc-sub">0.5% from Saccharion<br>Roots glow ice-blue</div>
+    </div>
+    <div class="scarcity-card sc-worldheart">
+      <div class="sc-num" style="color:var(--worldheart)">5</div>
+      <div class="sc-label">Worldheart Trees</div>
+      <div class="sc-sub">0.2% from Saccharion<br>Rarest drop of all</div>
+    </div>
+    <div class="scarcity-card sc-transcendent">
+      <div class="sc-num" style="color:var(--transcendent)">3</div>
+      <div class="sc-label">Transcendent Trees</div>
+      <div class="sc-sub">0.01% from Saccharion<br>The impossible dream</div>
+    </div>
+  </div>
+  <div class="reveal" style="max-width:620px;margin:0 auto">
+    <p style="font-size:14px;color:var(--muted);line-height:1.8;font-style:italic;margin-bottom:16px">"The Transcendent seeds are older than the island. Older than me. I was created to protect them. I have not given them yet. But I am watching." — Saccharion</p>
+    <p style="font-size:12px;color:rgba(248,244,255,0.3);line-height:1.8;letter-spacing:0.03em">Note: Primordial (7 worldwide) and Worldheart (5 worldwide) are statistically harder to receive from Saccharion than Transcendent (3 worldwide). Transcendent remains the pinnacle because Saccharion holds those 3 seeds as the most sacred things in existence — they are rarer in his eyes than anything else ever will be.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="reveal">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-title">Build your candy empire.</h2>
+    <p class="section-sub">Every system feeds into the next. Every upgrade matters. Every lobby is a new rivalry.</p>
+  </div>
+  <div class="features-grid reveal">
+    <div class="feature">
+      <span class="feature-icon">🌱</span>
+      <div class="feature-title">8 Tree Slots</div>
+      <div class="feature-desc">Slot 1 is free with a LolliPop Sprout ready to go. Slots 2 through 8 unlock with gold — from 500 to 150,000. Each slot permanently saves across every lobby you ever join.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🧺</span>
+      <div class="feature-title">Candy Bits</div>
+      <div class="feature-desc">Trees drop candy bits onto your yard floor. You run around collecting them into your basket, then carry them to your Refinery or Factory to process into sellable candy.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">💰</span>
+      <div class="feature-title">Gold Economy</div>
+      <div class="feature-desc">Sell processed candy for gold. Spend gold on tree slots, basket upgrades, mystery boxes, pets, boosts, cosmetics, daily quests, seasonal events, and prestige resets.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">⚗️</span>
+      <div class="feature-title">Refinery & Factory</div>
+      <div class="feature-desc">The Refinery unlocks at Legendary and gives 3× candy value. The Factory unlocks at Eternal and pushes that to 6× total. Transcendent owners auto-max the factory.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🎁</span>
+      <div class="feature-title">Mystery Seed Box</div>
+      <div class="feature-desc">1,000 gold per box. 8 rarities possible. A pity system guarantees Legendary every 10 opens — and your pity counter saves across every lobby session you play.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">📋</span>
+      <div class="feature-title">Daily Quests</div>
+      <div class="feature-desc">500 gold unlocks 3 daily quests. Complete all 3 and earn 2,000 gold back plus a bonus seed pod. Profitable by design. Built to bring you back every single day.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🐝</span>
+      <div class="feature-title">Pets</div>
+      <div class="feature-desc">The Candy Bee auto-collects bits while you visit Saccharion. The Sugar Hound sniffs out bonus seed pods. The Glitter Bird boosts your best tree's drop rate by 10%.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">👑</span>
+      <div class="feature-title">Prestige System</div>
+      <div class="feature-desc">Spend 500,000 gold to reset your trees in exchange for permanent bonuses — more bits, bigger basket, better Saccharion odds. A prestige badge lives on the leaderboard forever.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🏡</span>
+      <div class="feature-title">Full Cosmetics</div>
+      <div class="feature-desc">6 house skins, 6 yard themes, 6 fence styles, 6 path styles, decorations, and seasonal kits for Halloween, Christmas, Easter, and Summer — available 2 weeks per year only.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LORE -->
+<section class="lore-section" id="lore">
+  <div class="reveal">
+    <div class="section-label">The Story</div>
+    <h2 class="section-title">Before the first farm,<br>Saccharion grew.</h2>
+    <p class="section-sub">This island has a history. A god who built it from nothing. A creator who found it and opened the door. And seeds held since before time began, waiting for someone worthy.</p>
+  </div>
+  <div class="lore-chapters">
+    <div class="chapter-card reveal">
+      <div class="chapter-num">Chapter One</div>
+      <div class="chapter-title">The God Who Built His Own World</div>
+      <div class="chapter-body">A single crystal fell from the sky and hit the ocean. It did not sink. It grew. Saccharion climbed out of it — ancient and fully formed — and spent centuries building the island from nothing, alone, with no audience and no reward. Every seed that has ever existed here came from him first.</div>
+      <div class="chapter-quote">"I did not make this island for them. I made it for the seeds. They came later. They always come later."</div>
+    </div>
+    <div class="chapter-card reveal">
+      <div class="chapter-num">Chapter Two</div>
+      <div class="chapter-title">The Sacrifice</div>
+      <div class="chapter-body">When the island was finally complete, Saccharion realised the truth — he was the island. If he left, everything would collapse. So he drove his roots to the molten sugar core of the earth and locked himself in place. Permanently. Willingly. He gave up freedom to protect something he built with his own hands over centuries of solitary work.</div>
+      <div class="chapter-quote">"A god who cannot sacrifice is not a god. He is just a man with power. I chose to be something else."</div>
+    </div>
+    <div class="chapter-card reveal">
+      <div class="chapter-num">Chapter Three</div>
+      <div class="chapter-title">D3TH Polo Arrives</div>
+      <div class="chapter-body">Nobody knows how D3TH Polo found the island. The ocean has no roads. The island has no maps. And yet one day he was simply there, standing at Saccharion's base, looking up at a canopy that blocked out the entire sky. He walked the whole island in a single day. He understood it immediately. And then he opened the door and let the farmers through.</div>
+      <div class="chapter-quote">"He was already here when I arrived. He will still be here when everyone leaves. I am just the one who unlocked the gate." — D3TH Polo</div>
+    </div>
+    <div class="chapter-card reveal">
+      <div class="chapter-num">Chapter Four</div>
+      <div class="chapter-title">The Three Seeds</div>
+      <div class="chapter-body">The Transcendent seeds were inside the original crystal when it fell. They were there before Saccharion. They are older than the island. He has been holding them inside himself since the very beginning, waiting for three people worthy enough to receive them. He has held them for millions of years. Only three people in the history of the entire island will ever hold one.</div>
+      <div class="chapter-quote">"The Transcendent seeds are older than me. I did not create them. I was created to protect them. I have not given them yet. But I am watching."</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CREATOR -->
+<section class="creator-section" id="creator">
+  <div class="reveal">
+    <div class="section-label">The Creator</div>
+  </div>
+  <div class="creator-card reveal">
+    <div class="creator-name">D3TH Polo</div>
+    <div class="creator-title">Island Creator · UEFN Developer · The one who found Saccharion</div>
+    <p class="creator-bio">D3TH Polo is the mysterious figure who discovered this island and brought the first farmers to its shores. He does not farm himself. He does not need to. He built the code station, laid the paths, set the leaderboards, and opened the door. The Icon trees exist because of him — brand exclusives from worlds beyond this island that Saccharion cannot explain and D3TH Polo will not. He controls what enters and what does not.</p>
+    <div class="creator-quote">"I found this island. I found him. I decided the world needed to see both. What happens next is between you and Saccharion."</div>
+  </div>
+
+  <div style="margin-top:40px;text-align:center;reveal">
+    <p style="font-size:12px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px">D3TH Polo's Icon tree codes drop via</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <div style="padding:10px 24px;border-radius:8px;border:0.5px solid rgba(248,244,255,0.1);background:rgba(248,244,255,0.04);font-size:13px;font-weight:500;color:var(--white)">TikTok</div>
+      <div style="padding:10px 24px;border-radius:8px;border:0.5px solid rgba(248,244,255,0.1);background:rgba(248,244,255,0.04);font-size:13px;font-weight:500;color:var(--white)">YouTube</div>
+      <div style="padding:10px 24px;border-radius:8px;border:0.5px solid rgba(248,244,255,0.1);background:rgba(248,244,255,0.04);font-size:13px;font-weight:500;color:var(--white)">Discord</div>
+      <div style="padding:10px 24px;border-radius:8px;border:0.5px solid rgba(248,244,255,0.1);background:rgba(248,244,255,0.04);font-size:13px;font-weight:500;color:var(--white)">Community Events</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GOLD SPENDING -->
+<section class="gold-section">
+  <div class="reveal">
+    <div class="section-label">Gold Spending</div>
+    <h2 class="section-title">Endless ways to grow.</h2>
+    <p class="section-sub">Every coin you earn has somewhere to go. There is always something to upgrade, unlock, or gamble on.</p>
+  </div>
+  <div class="gold-grid reveal">
+    <div class="gold-card"><div class="gold-icon">🌱</div><div><div class="gold-title">Tree Slots</div><div class="gold-desc">Unlock slots 2–8. Each one permanently saves. Slot 1 is always free.</div><div class="gold-cost">500g → 150,000g</div></div></div>
+    <div class="gold-card"><div class="gold-icon">🧺</div><div><div class="gold-title">Basket Upgrades</div><div class="gold-desc">Carry 20 bits up to 200 per trip. Fewer trips, more time at Saccharion.</div><div class="gold-cost">800g → 12,000g</div></div></div>
+    <div class="gold-card"><div class="gold-icon">🎁</div><div><div class="gold-title">Mystery Seed Box</div><div class="gold-desc">8 rarities. Pity system guarantees Legendary every 10 opens. Pity saves across lobbies.</div><div class="gold-cost">1,000g per box</div></div></div>
+    <div class="gold-card"><div class="gold-icon">🎰</div><div><div class="gold-title">Lucky Spin Wheel</div><div class="gold-desc">Gold, seed pods, boosts, or jackpot Legendary seed. One spin per 10 minutes.</div><div class="gold-cost">500g per spin</div></div></div>
+    <div class="gold-card"><div class="gold-icon">📋</div><div><div class="gold-title">Daily Quest Pass</div><div class="gold-desc">3 quests daily. Complete all and earn 2,000g back plus a bonus seed pod.</div><div class="gold-cost">500g per day</div></div></div>
+    <div class="gold-card"><div class="gold-icon">⚡</div><div><div class="gold-title">Boosts</div><div class="gold-desc">Speed boost, Gold Rush 3× sell, Bloom boost at Saccharion, Auto collector sprite.</div><div class="gold-cost">1,000g → 5,000g</div></div></div>
+    <div class="gold-card"><div class="gold-icon">🐝</div><div><div class="gold-title">Pets</div><div class="gold-desc">Candy Bee, Sugar Hound, Glitter Bird, and Void Sprite (Eternal+ only).</div><div class="gold-cost">2,000g → 50,000g</div></div></div>
+    <div class="gold-card"><div class="gold-icon">👑</div><div><div class="gold-title">Prestige</div><div class="gold-desc">Reset trees for permanent bonuses. Badge on the leaderboard forever.</div><div class="gold-cost">500,000g per level</div></div></div>
+    <div class="gold-card"><div class="gold-icon">🏠</div><div><div class="gold-title">House Skins</div><div class="gold-desc">Gingerbread, Golden Mansion, Void Dark Cabin (Eternal+), Cosmic Sugar Palace (Transcendent only).</div><div class="gold-cost">5,000g → 100,000g</div></div></div>
+    <div class="gold-card"><div class="gold-icon">🌿</div><div><div class="gold-title">Yard Cosmetics</div><div class="gold-desc">Yard themes, fence styles, path styles, decorations. Cherry Blossom to Candy Apocalypse.</div><div class="gold-cost">Free → 20,000g</div></div></div>
+    <div class="gold-card"><div class="gold-icon">⛈️</div><div><div class="gold-title">Storm the Hub</div><div class="gold-desc">Triple Saccharion odds for 60 seconds. Fires every 15 minutes. High risk, high reward.</div><div class="gold-cost">3,000g to enter</div></div></div>
+    <div class="gold-card"><div class="gold-icon">🎃</div><div><div class="gold-title">Seasonal Shop</div><div class="gold-desc">Halloween, Christmas, Easter, Summer kits. Available 2 weeks per year. Gone forever after.</div><div class="gold-cost">12,000g → 15,000g</div></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CTA -->
+<section class="cta-section" id="play">
+  <h2 class="cta-title">
+    The altar is waiting.<br>
+    <span style="background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Are you worthy?</span>
+  </h2>
+  <p class="cta-sub">Candy Farm Tycoon by D3TH Polo. 8 players. 11 rarity tiers. 3 Transcendent trees that have never been claimed. Saccharion is watching.</p>
+  <div class="cta-actions">
+    <a href="#" class="btn-primary">Play on Fortnite</a>
+    <a href="#rarities" class="btn-secondary">View All Trees</a>
+  </div>
+  <p class="cta-note">Progress saves across all lobbies · <span>D3TH Polo codes</span> drop on TikTok · Icon rarity code-only</p>
+</section>
+
+<!-- RARITY BAR BOTTOM -->
+<div class="rarity-bar">
+  <div class="rarity-bar-track">
+    <div class="rarity-segment rb-icon"></div>
+    <div class="rarity-segment rb-transcendent"></div>
+    <div class="rarity-segment rb-worldheart"></div>
+    <div class="rarity-segment rb-primordial"></div>
+    <div class="rarity-segment rb-eternal"></div>
+    <div class="rarity-segment rb-apex"></div>
+    <div class="rarity-segment rb-mythic"></div>
+    <div class="rarity-segment rb-legendary"></div>
+    <div class="rarity-segment rb-epic"></div>
+    <div class="rarity-segment rb-rare"></div>
+    <div class="rarity-segment rb-common"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Candy Farm Tycoon</div>
+  <div class="footer-copy">Created by D3TH Polo · Fortnite Creative · UEFN · Saccharion, Tree of Creation</div>
+</footer>
+
+<script>
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// Stagger children in grids
+document.querySelectorAll('.rarity-grid .rarity-card, .gold-grid .gold-card, .features-grid .feature').forEach((el, i) => {
+  el.style.transitionDelay = `${(i % 6) * 0.06}s`;
+  el.classList.add('reveal');
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
